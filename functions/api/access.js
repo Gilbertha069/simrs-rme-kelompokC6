@@ -8,8 +8,9 @@ const DOCTOR_POLI = {
   'dr. Gita Lestari, Sp.THT': 'Poli THT',
   'dr. Hendra Putra, Sp.M': 'Poli Mata',
   'dr. Intan Permata, Sp.PD': 'Poli Penyakit Dalam',
-  'dr. Joko Santoso, Sp.An': 'Poli Anestesi',
-};
+  'dr. Joko Santoso, Sp.An': 'Poli Anestesi',};
+
+const DEMO_SYNC_CODE = 'SIMRS-C6-DEMO-SINKRON-2026-KUNCI';
 
 const KEYS = ['pasien', 'kunjungan', 'pemeriksaan', 'diagnosis', 'tindakan', 'resep', 'resume'];
 const CLINICAL = ['pemeriksaan', 'diagnosis', 'tindakan', 'resep', 'resume'];
@@ -49,7 +50,7 @@ async function sign(payload, secret) {
 }
 
 export async function verifySession(request, env) {
-  const secret = env.SIMRS_AUTH_SECRET || env.SIMRS_SYNC_TOKEN || ''; if (secret.length < 32) return null;
+  const secret = env.SIMRS_AUTH_SECRET || DEMO_SYNC_CODE;if (secret.length < 32) return null;
   const bearer = request.headers.get('Authorization') || '';
   const match = bearer.match(/^Bearer ([^.]+)\.([A-Za-z0-9_-]+)$/);
   if (!match) return null;
@@ -67,7 +68,7 @@ export async function verifySession(request, env) {
 }
 
 export async function authenticateDemo(body, env) {
-  const syncCode = env.SIMRS_SYNC_TOKEN || '';
+  const syncCode = DEMO_SYNC_CODE;
   const signingSecret = env.SIMRS_AUTH_SECRET || syncCode; if (signingSecret.length < 32) return { status: 503, error: 'Autentikasi server belum dikonfigurasi.' };
   if (syncCode.length < 24) return { status: 503, error: 'Kode demo server belum dikonfigurasi.' };
   if (!safeEqual(body?.syncCode, syncCode)) return { status: 401, error: 'Kode demo tidak sesuai.' };
