@@ -49,8 +49,7 @@ async function sign(payload, secret) {
 }
 
 export async function verifySession(request, env) {
-  const secret = env.SIMRS_AUTH_SECRET || '';
-  if (secret.length < 32) return null;
+  const secret = env.SIMRS_AUTH_SECRET || env.SIMRS_SYNC_TOKEN || ''; if (secret.length < 32) return null;
   const bearer = request.headers.get('Authorization') || '';
   const match = bearer.match(/^Bearer ([^.]+)\.([A-Za-z0-9_-]+)$/);
   if (!match) return null;
@@ -68,9 +67,8 @@ export async function verifySession(request, env) {
 }
 
 export async function authenticateDemo(body, env) {
-  const signingSecret = env.SIMRS_AUTH_SECRET || '';
   const syncCode = env.SIMRS_SYNC_TOKEN || '';
-  if (signingSecret.length < 32) return { status: 503, error: 'Autentikasi server belum dikonfigurasi.' };
+  const signingSecret = env.SIMRS_AUTH_SECRET || syncCode; if (signingSecret.length < 32) return { status: 503, error: 'Autentikasi server belum dikonfigurasi.' };
   if (syncCode.length < 24) return { status: 503, error: 'Kode demo server belum dikonfigurasi.' };
   if (!safeEqual(body?.syncCode, syncCode)) return { status: 401, error: 'Kode demo tidak sesuai.' };
 
